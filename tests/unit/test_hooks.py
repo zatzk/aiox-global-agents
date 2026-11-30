@@ -118,6 +118,83 @@ class TestHarnessHooks(unittest.TestCase):
             marker = Path(os.environ.get("TMPDIR", "/tmp")) / f"spec-harness-dirty-{ws_hash}"
             self.assertFalse(marker.exists())
 
+    def test_pre_tool_spec_test_isolation_blocks_dev_writes_to_spec_tests(self):
+        env_dev = {"SPEC_TEST_ISOLATION": "1", "SPEC_AGENT_ROLE": "dev"}
+
+        # Dev cannot edit acceptance/contract/property test suites
+        for path in (
+            "/repo/tests/acceptance/checkout.spec.ts",
+            "/repo/tests/contracts/orders.pact.ts",
+            "/repo/tests/properties/cart.prop.ts",
+        ):
+            res = run_hook("pre-tool-guard.sh", {"tool_name": "edit_file", "tool_input": {"file_path": path}}, env_extra=env_dev)
+            self.assertEqual(res.returncode, 2, f"Expected block for {path}")
+            self.assertIn("SPEC_TEST_ISOLATION=1", res.stderr)
+
+        # Dev CAN read spec-only tests and CAN edit src/ and tests/unit/
+        res_read = run_hook(
+            "pre-tool-guard.sh",
+            {"tool_name": "read_file", "tool_input": {"file_path": "/repo/tests/acceptance/checkout.spec.ts"}},
+            env_extra=env_dev,
+        )
+        self.assertEqual(res_read.returncode, 0)
+
+        res_unit = run_hook(
+            "pre-tool-guard.sh",
+            {"tool_name": "edit_file", "tool_input": {"file_path": "/repo/tests/unit/cart.spec.ts"}},
+            env_extra=env_dev,
+        )
+        self.assertEqual(res_unit.returncode, 0)
+
+        res_shell_blocked = run_hook(
+            "pre-tool-guard.sh",
+            {"tool_input": {"command": "rm tests/acceptance/checkout.spec.ts"}},
+            env_extra=env_dev,
+        )
+        self.assertEqual(res_shell_blocked.returncode, 2)
+
+        res_shell_test = run_hook(
+            "pre-tool-guard.sh",
+            {"tool_input": {"command": "npx vitest run tests/acceptance/checkout.spec.ts"}},
+            env_extra=env_dev,
+        )
+        self.assertEqual(res_shell_test.returncode, 0)
+
+    def test_pre_tool_spec_test_isolation_blocks_test_author_impl_access(self):
+        env_author = {"SPEC_TEST_ISOLATION": "1", "SPEC_AGENT_ROLE": "spec-test-author"}
+
+        # spec-test-author cannot read or edit implementation files
+        for impl_path in ("/repo/src/orders/order.service.ts", "/repo/app/domain/cart.py"):
+            res = run_hook(
+                "pre-tool-guard.sh",
+                {"tool_name": "read_file", "tool_input": {"file_path": impl_path}},
+                env_extra=env_author,
+            )
+            self.assertEqual(res.returncode, 2, f"Expected impl block for {impl_path}")
+
+        # spec-test-author CAN access schemas, DTOs, types, contracts, and tests/
+        for allowed_path in (
+            "/repo/src/orders/order.dto.ts",
+            "/repo/src/orders/order.schema.ts",
+            "/repo/src/orders/tests/acceptance/order.spec.ts",
+            "/repo/tests/properties/cart.prop.ts",
+            "/repo/docs/spec.md",
+        ):
+            res = run_hook(
+                "pre-tool-guard.sh",
+                {"tool_name": "read_file", "tool_input": {"file_path": allowed_path}},
+                env_extra=env_author,
+            )
+            self.assertEqual(res.returncode, 0, f"Expected allowed for {allowed_path}: {res.stderr}")
+
+        # Shell cat on implementation source is also blocked
+        res_cmd = run_hook(
+            "pre-tool-guard.sh",
+            {"tool_input": {"command": "cat src/orders/order.service.ts"}},
+            env_extra=env_author,
+        )
+        self.assertEqual(res_cmd.returncode, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

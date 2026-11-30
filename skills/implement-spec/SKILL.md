@@ -29,9 +29,11 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
 
-4. Use **implementer subagents** (`Model: "inherit"` or `"flash"`, or `spec-worker-dispatch standard write` when `ai-jail` isolation is desired) to implement each ticket, each in its own worktree on its own branch (`Workspace: "branch"` for `invoke_subagent`). Each implementer subagent:
+3b. **Spec-Only Acceptance & Invariant Tests (Dual-Agent Isolation):** Before dispatching `@dev` implementers, dispatch `@spec-test-author` (`Model: "flash"` or `"pro"`, `SPEC_AGENT_ROLE=spec-test-author`, `SPEC_TEST_ISOLATION=1`) with **only** the spec, domain invariants, OpenAPI/Zod/DTO schemas, `GLOSSARY.md`, and 1–2 golden reference test paths (never implementation source or builder chat history). It writes failing (`RED`) suites under `tests/acceptance/`, `tests/contracts/`, and `tests/properties/`, confirms they fail on the current branch, and commits/merges them onto the integration branch.
+
+4. Use **implementer subagents** (`Model: "inherit"` or `"flash"`, or `spec-worker-dispatch standard write` with `SPEC_AGENT_ROLE=dev SPEC_TEST_ISOLATION=1` to forbid editing `tests/acceptance/`, `tests/contracts/`, or `tests/properties/`) to implement each ticket, each in its own worktree on its own branch (`Workspace: "branch"` for `invoke_subagent`). Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
+   - calls the Skill tool with `tdd` to build the ticket (driving both unit slices and the read-only spec-only tests to `GREEN`);
    - merges the integration branch tip into its own branch before reporting done
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.

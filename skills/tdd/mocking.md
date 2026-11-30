@@ -57,3 +57,11 @@ The SDK approach means:
 - No conditional logic in test setup
 - Easier to see which endpoints a test exercises
 - Type safety per endpoint
+
+## Anchor Boundary Integration Tests to Real Contracts & Traffic
+
+AI-authored mocks at system boundaries fail when the model hallucinates how a database, queue, or external API behaves. Prefer real contracts over hand-invented stubs:
+
+1. **Real Containerized Dependencies (`Testcontainers`):** Use ephemeral real instances (`@testcontainers/mongodb`, `@testcontainers/postgresql`, `@testcontainers/minio`, Redis containers) for persistence, migrations, and queue boundaries rather than mocking ORMs/drivers.
+2. **Contract-Derived Verification (`Pact` / OpenAPI / Zod):** For HTTP/async service boundaries, derive boundary stubs and verification tests from actual OpenAPI, GraphQL, or **Pact** consumer-driven contracts (`tests/contracts/`) instead of guessing response payloads.
+3. **Shadow Traffic / Golden Snapshots (Refactors & Migrations):** When refactoring critical services or migrating stacks, record anonymized real staging/production requests and replay them against both legacy and new code paths, diffing outputs against golden snapshots rather than trusting synthetic unit mocks.

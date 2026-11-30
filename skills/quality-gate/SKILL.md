@@ -21,10 +21,10 @@ A standard quality gate validates the codebase along four metrics:
 
 | Metric | Target | Focus | Tools by Language |
 | :--- | :--- | :--- | :--- |
-| **Test Coverage** | Line $\ge 95\%$, Branch $\ge 90\%$ | Execution path verification | `SimpleCov` (Ruby), `Vitest/Jest/c8` (JS/TS), `go test -cover` (Go) |
-| **Complexity** | Cyclomatic $\le 6$, ABC/Flog $\le 20$ | Logic readability & density | `RuboCop/Flog` (Ruby), `ESLint` (JS/TS), `gocognit/gocyclo` (Go) |
-| **Module Size** | Class length $\le 100$ lines, Method length $\le 15$ | Single Responsibility Principle | `RuboCop` (Ruby), `ESLint` (JS/TS), `golangci-lint` (Go) |
-| **Mutation Testing** | **Kill Ratio $\ge$ Ratchet Baseline** | Assertion check quality | `Mutant` (Ruby), `Stryker Mutator` (JS/TS), `go-mutesting` (Go) |
+| **Test Coverage** | Line $\ge 95\%$, Branch $\ge 90\%$ | Execution path verification | `SimpleCov` (Ruby), `Vitest/Jest/c8` (JS/TS), `pytest-cov` (Python), `JaCoCo` (Java/Kotlin), `go test -cover` (Go) |
+| **Complexity** | Cyclomatic $\le 6$, ABC/Flog $\le 20$ | Logic readability & density | `RuboCop/Flog` (Ruby), `ESLint` (JS/TS), `ruff`/`radon` (Python), `Checkstyle` (JVM), `gocognit/gocyclo` (Go) |
+| **Module Size** | Class length $\le 100$ lines, Method length $\le 15$ | Single Responsibility Principle | `RuboCop` (Ruby), `ESLint` (JS/TS), `ruff` (Python), `golangci-lint` (Go) |
+| **Mutation Testing** | **Kill Ratio $\ge$ Ratchet Baseline** | Assertion check quality | `Mutant` (Ruby), `Stryker Mutator` (JS/TS), `mutmut` (Python), `PIT` / `pitest` (Java/Kotlin), `go-mutesting` (Go) |
 
 ---
 
@@ -147,7 +147,64 @@ bundle exec mutant run --integration rspec --use-opt-in-features --use-opensourc
 
 ---
 
+### 4. Python
+
+Python uses `pytest-cov` for branch coverage, `ruff` (`C901`) for McCabe complexity, and **`mutmut`** for mutation testing (pair with `hypothesis` for property-based fuzzing).
+
+#### A. Install & Configure (`pyproject.toml`)
+```bash
+pip install pytest pytest-cov mutmut ruff hypothesis
+```
+```toml
+[tool.ruff.lint]
+select = ["C901"]
+[tool.ruff.lint.mccabe]
+max-complexity = 6
+
+[tool.mutmut]
+paths_to_mutate = ["src/"]
+tests_dir = ["tests/"]
+```
+
+#### B. Run Coverage, Complexity & Mutation Gate
+```bash
+ruff check .
+pytest --cov=src --cov-branch --cov-report=term-missing
+mutmut run
+mutmut results
+```
+
+---
+
+### 5. Java / Kotlin (JVM)
+
+JVM projects use **JaCoCo** for branch coverage and **PIT (`pitest`)** for bytecode mutation testing (pair with `jqwik` for property-based tests).
+
+#### A. Maven (`pom.xml`) / Gradle (`build.gradle.kts`)
+```xml
+<plugin>
+  <groupId>org.pitest</groupId>
+  <artifactId>pitest-maven</artifactId>
+  <version>1.17.1</version>
+  <configuration>
+    <targetClasses><param>com.example.domain.*</param></targetClasses>
+    <targetTests><param>com.example.*</param></targetTests>
+    <mutationThreshold>70</mutationThreshold>
+  </configuration>
+</plugin>
+```
+
+#### B. Run Coverage & Mutation Gate
+```bash
+mvn test jacoco:report org.pitest:pitest-maven:mutationCoverage
+# or Gradle: ./gradlew test pitest
+```
+
+---
+
 ## 📝 Running the Quality Gate
+
+> **Hook Integration:** Set `SPEC_VERIFY_CMD="node scripts/quality-gate.js"` (or your project's quality script) so `hooks/stop-verify-gate.sh` enforces the mutation ratchet automatically before any agent session can finish.
 
 To run the quality gate, implement a quality script (e.g., `scripts/quality-gate.js` or `bin/rake quality`). 
 

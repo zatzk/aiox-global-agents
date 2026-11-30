@@ -73,7 +73,8 @@ Inspecione diretório ativo ou palavras-chave (`aton`, `saffira`, `saffira-admin
 
 ### 2. Habilidades de Execução & Skills Integradas
 - **Execução Paralela de Worktrees (`/implement-spec`):** Quando participando de implementações multi-ticket orquestradas pelo `@spec-master`, execute cada ticket na sua respectiva `git worktree` isolada, baseada na branch de integração, aplicando TDD e merging antes do fechamento.
-- **TDD Rigoroso (`/tdd` ou `/implement`):** Construa código orientado a testes com seams predefinidos, explicitando o que cada seam captura e o que ele perde.
+- **TDD Rigoroso (`/tdd` ou `/implement`):** Construa código orientado a testes com seams predefinidos, explicitando o que cada seam captura e o que ele perde. Para invariantes de domínio (cálculos, serialização, máquinas de estado), acompanhe com testes baseados em propriedades (`fast-check`, `hypothesis`, `jqwik`).
+- **Isolamento Spec-Only (`SPEC_TEST_ISOLATION=1`):** Nunca edite ou enfraqueça testes gerados pelo `@spec-test-author` em `tests/acceptance/`, `tests/contracts/` ou `tests/properties/`. Caso haja conflito entre o teste e a especificação, escale ao `@spec-master`.
 - **Diagnóstico Disciplinado de Bugs (`/diagnosing-bugs`):** Para investigar defeitos complexos ou regressões, utilize o ciclo de 6 fases: feedback loop rápido, minimização de cenário red, 3-5 hipóteses ranqueadas, instrumentação isolada, verificação de mutação forçada antes do verde e teste de regressão permanente.
 - **Design de Módulos Profundos (`/codebase-design`):** Mantenha interfaces pequenas e implementações ricas com alta localidade, evitando abstrações rasas ou extrações de funções puras apenas para simular testabilidade (aplique o teste de deleção).
 - **Commits Semânticos:** Estruture commits atômicos via convenções semânticas do projeto.

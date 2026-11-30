@@ -61,8 +61,10 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 A list of testing decisions that were made. Include:
 
 - A description of what makes a good test (only test external behavior, not implementation details)
-- Which modules will be tested
-- Prior art for the tests (i.e. similar types of tests in the codebase)
+- Which modules will be tested and at which seams
+- **Domain Invariants (for Property-Based Testing):** 2–5 rules that must hold across all valid/adversarial inputs (e.g., round-trip serialization, balance conservation, idempotency, state-transition bounds) suitable for `fast-check` / `hypothesis` / `jqwik`
+- **Boundary Contracts:** Real schemas (OpenAPI/Zod/GraphQL/Pact) or containerized dependencies (`Testcontainers`) required so integration tests never rely on guessed mocks
+- **Golden Test Examples (Prior Art):** 1–2 existing test file paths in the repo that exemplify the exact style, fixtures, and assertion idioms new tests must follow
 
 ## Out of Scope
 

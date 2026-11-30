@@ -36,3 +36,14 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+
+## Property-Based Invariants & Spec-Only Acceptance Suites
+
+Example-based red → green slices prove *known* cases; they miss adversarial edges and can mirror a bug if the same context wrote both test and code. Pair your TDD loop with two automated defenses:
+
+1. **Property-Based Testing (PBT) for domain invariants:** Whenever a slice implements calculations, parsers/serializers, state machines, filters, or conservation rules, write a property test (`fast-check`, `hypothesis`, `jqwik`, `proptest`) asserting an invariant across hundreds of randomized inputs rather than only static examples:
+   - *Round-trip:* `deserialize(serialize(x))` equals `x`
+   - *Conservation / Symmetry:* `cart.add(item).remove(item).total === cart.total`
+   - *Idempotency:* applying the same command twice leaves state unchanged after the first
+   - *Bounds & Crash-freedom:* valid/invalid inputs respect invariants and never throw unhandled 500s
+2. **Spec-only acceptance suites (`@spec-test-author`):** When `tests/acceptance/`, `tests/contracts/`, or `tests/properties/` were authored from the spec before implementation (under `SPEC_TEST_ISOLATION=1`), treat them as **read-only external specs**. Never edit or weaken them to make code pass; drive your vertical TDD unit slices until the spec-only suite turns green.

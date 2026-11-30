@@ -91,6 +91,7 @@ Domain-specific subagents dispatched during the Review-over-Review and Review-ov
 | :--- | :--- | :--- |
 | **@threat-modeling-reviewer** | Threat Modeling & Trust Boundaries (STRIDE) | STRIDE Framework, DFD, `threat-modeling-standard.md` |
 | **@api-contract-fuzzer** | API Schema Robustness & Property-Based Tests | OpenAPI, Zod/NestJS DTOs, `fast-check`/`hypothesis` (Local only) |
+| **@spec-test-author** | Spec-Only Acceptance, Contract & PBT Author | Context-isolated `tests/acceptance/`, `tests/contracts/`, `tests/properties/` (`SPEC_TEST_ISOLATION=1`) |
 | **@iac-security-reviewer** | Infrastructure as Code & Container Hardening | CIS Benchmarks, Non-root containers, K8s SecurityContext, CI/CD |
 | **@security-reviewer** | AppSec, Token Fallbacks & Secrets | OWASP Top 10, Secrets Exposure, `security-harness.md` |
 | **@algorithm-complexity-reviewer** | Big-O, Performance & Resource Limits | N+1 Query Detection, Redis Loops (MGET/Pipelines), OOM, Cardinality |
