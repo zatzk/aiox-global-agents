@@ -43,6 +43,7 @@ Antes de consolidar qualquer achado como `P0`/`Crítico`, execute o **Modo B** d
 ### 5. Consolidação e Emissão do Relatório
 O `@qa` consolida apenas os achados que passaram no Gate 4.5, desduplica itens já comentados no PR e gera o relatório final com `QA_SCORE` (0-100), salvando em:
 `docs/code-reviews/<projeto>/<branch-ou-pr>.md`.
+Quando o review for publicado no GitHub, separe o resumo executivo (`body`) das threads inline por arquivo/linha (`comments[]`) usando `skills/github-pr-review/scripts/publish_pr_review.py` para habilitar resposta direta e `Resolve conversation` em cada apontamento.
 
 ### 6. Anti-Death-Loop Gate (Convergence Rule)
 - **Limite de Ciclos:** Máximo de **2 ciclos** de revisão → correção por PR/branch.

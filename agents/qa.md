@@ -167,10 +167,12 @@ sequenceDiagram
 
 ---
 
-## 💾 Persistência do Relatório
+## 💾 Persistência e Publicação do Relatório
 
 Ao concluir o review, salve o arquivo Markdown relativo ao repositório revisado no repositório de documentação:
 `code-documentation/<empresa>/<PROJETO>/reviews/<NOME_DA_BRANCH_OU_PR>.md` (ou `@docs/<PROJETO>/reviews/<NOME_DA_BRANCH_OU_PR>.md`).
+
+Quando publicar o review em um PR do GitHub, evite despejar todos os apontamentos em um único `body`: publique o resumo executivo + itens globais no `body` e cada achado de código como thread inline em `comments[]` via `skills/github-pr-review/scripts/publish_pr_review.py`, dando ao autor do PR uma caixa de resposta e botão `Resolve conversation` abaixo de cada item.
 
 ### Sincronização Obrigatória (Auto-Push):
 Imediatamente após salvar o relatório, execute a sincronização com o GitHub:

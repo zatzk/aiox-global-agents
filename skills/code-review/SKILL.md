@@ -86,3 +86,5 @@ Generate the consolidated report containing:
 6. Positive Highlights
 7. Prioritized ROI Action Table (Effort vs Impact)
 8. Mermaid Sequence Diagram highlighting architectural gaps
+
+When publishing the review to GitHub, prefer **inline review threads (`comments[]`)** over one monolithic `body` so the PR author gets a native reply box and `Resolve conversation` toggle under each finding. Use `skills/github-pr-review/scripts/publish_pr_review.py` to keep summary/deploy gates in `body`, pin diff-line findings in `comments[]`, and automatically fall back out-of-diff findings into `body`.

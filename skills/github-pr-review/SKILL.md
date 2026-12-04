@@ -192,3 +192,20 @@ No arquivo `caminho/arquivo.ts:linha`:
 - **Zero tolerância para superficialidade:** Não aprove um PR apenas porque a suíte de testes passou. Mocks e testes unitários fracos frequentemente mascaram quebras de tipo e bugs de runtime.
 - **Rastreie caminhos de exceção:** A maioria dos bugs críticos em produção ocorre em caminhos de fallback e blocos `catch`.
 - **Seja cirúrgico e construtivo:** Sempre forneça o trecho exato de código sugerido para correção.
+
+### 5. Publicação no GitHub com Threads Inline (Quando postar no PR)
+
+Em vez de despejar todos os achados em um único `body` monolítico (onde o autor do PR não consegue responder por item), estruture o review do GitHub em **duas partes** e publique via [scripts/publish_pr_review.py](scripts/publish_pr_review.py):
+
+- **`body` (Resumo no topo):** Apenas `1. Resumo do Pull Request`, `QA Score`, status dos comentários anteriores, pontos positivos e itens globais/sem linha no diff.
+- **`comments[]` (Threads inline respondíveis):** Um objeto `{ "path", "line", "side": "RIGHT", "body" }` para cada achado crítico ou de melhoria em linha modificada do diff (usando bloco ```` ```suggestion ```` quando houver troca exata de linhas). Cada item ganha caixa de resposta e botão **Resolve conversation** próprios na UI do GitHub.
+
+```bash
+python3 skills/github-pr-review/scripts/publish_pr_review.py \
+  --repo <owner/repo> --pr <id> --input review.json --dry-run
+# Para publicar após revisar o payload:
+python3 skills/github-pr-review/scripts/publish_pr_review.py \
+  --repo <owner/repo> --pr <id> --input review.json --publish
+```
+
+O script valida cada `(path, line, side)` contra `gh pr diff` e move automaticamente qualquer achado fora dos hunks do diff para uma seção `Out-of-Diff & Cross-File Findings` no `body`, evitando erros `422`.
