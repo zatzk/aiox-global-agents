@@ -12,7 +12,7 @@ A unified, centralized harness for specialized AI agents, domain reviewers, rule
 - **📐 5-Phase Spec-Driven Architecture Pipeline:** Multi-agent collaboration refining product ideas from rough stories into verified PRDs with ASRs, technical RFCs, Intermediate Zoom Out (anti-weeds pruning), and test-first implementation plans.
 - **🏛️ Decoupled Normative Standards (`rules/standards/`):** Pass/Fail rubrics including Heilmeier Catechism (`heilmeier-standard.md`), Zoom-Out Anti-Weeds (`zoom-out-standard.md`), Zero-Decision Hand-off (`implementation-readiness-standard.md`), Mandatory Alternatives (`feature-spec-standard.md`), Zero-Assumption contracts (`re-implementation-standard.md`), and UI Craft & Visual Replication (`ui-craft-standard.md`).
 - **🔍 Spec-to-Code Drift Detection (`/spec-drift-report`):** Audits merged codebase implementations against approved RFCs and living documentation, flagging missing features, incomplete schemas, and architectural divergences.
-- **🛡️ Forensic 11-Step Code Review (Addy Osmani Standard):** Deterministic quality assurance matrix with prior comments deduplication (`gh pr view --comments`), 5-axis quality evaluation, concrete structural remedies, Big-O algorithm analysis, PRD/RFC traceability matrix, and prioritized ROI action tables.
+- **🛡️ Forensic 12-Step Code Review (Addy Osmani Standard + FP Gate):** Deterministic quality assurance matrix with prior comments deduplication (`gh pr view --comments`), Adversarial False-Positive Gate (`/verify-pr-review` full-file & caller verification), 5-axis quality evaluation, concrete structural remedies, Big-O algorithm analysis, PRD/RFC traceability matrix, and prioritized ROI action tables.
 - **🛑 Hardened Developer Invariants (`@dev`):** Zero-tolerance for hardcoded fallback secrets, mandatory repository convention inspection (separate Angular files vs inline templates), and strict framework version discipline.
 - **🧭 Model-Agnostic Agents (Jev-routed):** Agents declare no model. Model and tier selection is delegated to the orchestrator's decision engine (**Jev**), which routes each task by complexity — fast, economical workers for scraping and harvesting, deep-reasoning models for architectural synthesis. The harness stays portable across backends and model generations.
 - **⚡ Universal Headless Worker Dispatcher (`scripts/worker-dispatch.sh`):** Dispatches bounded child workers across abstract tiers (`tier-cheap`, `tier-standard`, `tier-frontier`), auto-probing available CLIs (`agy`, `claude`, `codex`). Hardened with anti-recursion locks, non-destructive read-only tripwires, optional OS-level sandboxing and egress auditing via `ai-jail` (`SPEC_SANDBOX=auto|require|off`), and the Scarce Frontier Guard (protecting Gemini 4 Argon / Claude Opus from context burnout).
@@ -68,7 +68,7 @@ Call these agents using the `@` prefix in your favorite CLI or Antigravity chat.
 | **@spec-master** | **Master Orchestrator:** Coordinates multi-agent workflows across PRD, RFC, Dev, and QA pipelines. | Implementation Plans, Orchestration Blueprints. |
 | **@architect** | **System Architect:** Leads technical RFC generation, distributed topologies, failure modes, and CAP trade-offs. | Technical RFCs, Mermaid Topologies, ROI Decision Tables. |
 | **@dev** | **Senior Developer:** Implementation specialist enforcing Zero-Hardcoded-Fallbacks, repository file conventions, and framework version fidelity. | Source files, unit/integration test suites. |
-| **@qa** | **QA Lead Orchestrator:** Coordinates 11-step Review-over-Review pipeline, deduplicates prior comments, checks PRD/RFC traceability. | Unified Code Review Reports, QA Score. |
+| **@qa** | **QA Lead Orchestrator:** Coordinates 12-step Review-over-Review pipeline with Adversarial False-Positive Gate, deduplicates prior comments, checks PRD/RFC traceability. | Unified Code Review Reports, QA Score. |
 | **@qa-scout** | **QA Scout / Scraper:** Ultra-fast worker for harvesting diffs, PR comments, and domain AST parsing with minimal tokens. | Inspection Manifest (YAML). |
 | **@pm** | **Product Manager:** Drives product strategy, feature roadmap, and PRDs with ASR identification. | Product Requirement Docs (PRDs). |
 | **@po** | **Product Owner:** Splits requirements into atomic stories, backlog, and acceptance criteria. | Refined user stories, acceptance criteria. |
@@ -149,7 +149,7 @@ flowchart TD
 
 ## 🛡️ Forensic Code Review Pipeline (`skills/code-review/`)
 
-The 11-step code review workflow guarantees zero regression and forensic thoroughness:
+The 12-step code review workflow guarantees zero regression, false-positive filtering, and forensic thoroughness:
 
 ```markdown
 # Review Progress Matrix - PR #<ID> (<REPO>)
@@ -164,7 +164,8 @@ The 11-step code review workflow guarantees zero regression and forensic thoroug
 - [ ] 8. Despacho do Subagente de Backend (backend-reviewer / saffira-backend-reviewer)
 - [ ] 9. Despacho do Subagente de QA & Testes (qa-reviewer)
 - [ ] 10. Despacho do Subagente de Banco de Dados (dba-reviewer)
-- [ ] 11. Quality Gate, Rastreabilidade PRD/RFC & Consolidação do Relatório Final
+- [ ] 11. Adversarial False-Positive Gate (`verify-pr-review` Mode B)
+- [ ] 12. Quality Gate, Rastreabilidade PRD/RFC & Consolidação do Relatório Final
 ```
 
 ### Addy Osmani 5-Axis Standard & Structural Remedies
@@ -192,7 +193,7 @@ The harness provides deterministic workflows and skills located in `skills/`:
 | **Architecture & Deepening** | `improve-codebase-architecture`, `codebase-design`, `setup-ts-deep-modules`, `project-analyze` | Visual HTML refactoring reports (Tailwind + Mermaid), Ousterhout's Deep Modules framework, Design It Twice parallel subagents, and automated `dependency-cruiser` boundary enforcement. |
 | **Execution & Worktrees** | `implement-spec`, `implement`, `tdd`, `chief-of-staff` | Multi-agent task-frontier execution in parallel `git worktrees`, integration branch merging, TDD seams, and long-running goal tracking with commit-cited wikis. |
 | **Specification & Discovery** | `brainstorming`, `grilling`, `grill-with-docs`, `domain-modeling`, `to-spec`, `to-tickets`, `wayfinder` | Decision trees, fog-of-war decomposition, ubiquitous language maintenance (`GLOSSARY.md`), and ADR generation. |
-| **Quality & Forensic Review** | `code-review`, `qa-pipeline`, `quality-gate`, `diagnosing-bugs`, `retro` | 11-step forensic code review with prior comment deduplication, mutation-verified bug diagnosis, and post-session environment retrospectives. |
+| **Quality & Forensic Review** | `code-review`, `qa-pipeline`, `verify-pr-review`, `quality-gate`, `diagnosing-bugs`, `retro` | 12-step forensic code review with prior comment deduplication, adversarial false-positive verification & inbound PR review triage (`verify-pr-review` + `run_workflow`), mutation-verified bug diagnosis, and post-session environment retrospectives. |
 | **Release & Delivery** | `pr`, `setup-pre-commit`, `git-guardrails-claude-code` | Structured PR generation (blast radius & one-way/two-way door merge risks), Husky pre-commit hooks, and terminal git guardrails. |
 | **Documentation & Agent Writing** | `writing-for-agents`, `writing-fragments`, `writing-shape`, `writing-beats`, `blog-writer` | Progressive explore-then-exploit technical writing, context load optimization, and skill mechanics. |
 

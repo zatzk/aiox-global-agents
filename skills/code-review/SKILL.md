@@ -57,7 +57,8 @@ When flagging an architectural or design issue, **always propose the structural 
 - [ ] 8. Backend Stack Review (backend-reviewer - if applicable)
 - [ ] 9. QA & Test Value Review (qa-reviewer)
 - [ ] 10. Database Review (dba-reviewer - if SQL/ORM/Migrations present)
-- [ ] 11. PRD/RFC Traceability & Final Report Consolidation
+- [ ] 11. Adversarial False-Positive Gate (`verify-pr-review` Mode B)
+- [ ] 12. PRD/RFC Traceability & Final Report Consolidation
 ```
 
 ### 4. Dispatch Specialist Subagents
@@ -66,8 +67,11 @@ Dispatch the available subagents (`security-reviewer`, `architecture-reviewer`, 
 - **Stack / Test / Schema Reviewers (`angular-reviewer`, `backend-reviewer`, `qa-reviewer`, `dba-reviewer`, `lld-reviewer`):** `Model: "flash"` or `"inherit"`.
 - **Security / HLD / Big-O Reviewers (`security-reviewer`, `architecture-reviewer`, `algorithm-complexity-reviewer`, `threat-modeling-reviewer`):** `Model: "pro"`.
 
-#### Prove-the-Bug Gate (Adversarial Repro Rule)
-Every **P0/P1 functional, concurrency, or security finding** MUST include a concrete reproduction test, curl/CLI command, or minimal script demonstrating the failure. If a reviewer cannot execute a repro in the current sandbox, the finding MUST be explicitly tagged `[UNVERIFIED-STATIC]` so downstream triage separates proven bugs from static speculation.
+#### 4.5 Adversarial False-Positive Gate (`verify-pr-review` Mode B)
+Before promoting any candidate `P0`/`Critical` finding into the final report or `QA_SCORE`:
+- Invoke `verify-pr-review` (Mode B / [fp-gates.md](../verify-pr-review/references/fp-gates.md)) on all candidate `P0`/`Critical` items.
+- **Full-File Verification Mandatory:** Read the full file around each cited symbol (never conclude a field, guard, or test is missing from a diff hunk alone).
+- **Prove-the-Bug & Reachability Gate:** Trace real callers/routes/forms to the sink. Drop `FALSE_POSITIVE`s, downgrade defense-in-depth / unreachable / style items to `NON_BLOCKING_HARDENING` (P1/P2), and attach a concrete repro or tag unexecuted runtime paths `[UNVERIFIED-STATIC]`.
 
 ### 5. Check PRD & RFC Traceability
 Look for originating PRD or RFC in the commit messages, `docs/prds/`, `docs/rfcs/`, or ClickUp links. Produce a requirements compliance matrix (`✅ Conforme`, `⚠️ Parcial`, `⚪ Omitido`).

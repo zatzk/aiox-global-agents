@@ -34,8 +34,14 @@ Os subagentes especialistas avaliam o parecer preliminar do Lead juntamente com 
 - Se `has_lld` -> Despacha `lld-reviewer` (`Model: "flash"` ou `"inherit"`).
 - Se projeto específico -> Despacha o revisor de stack (`saffira-backend-reviewer`, `saffira-admin-backend-reviewer` ou `saffira-admin-frontend-reviewer`, `Model: "flash"` ou `"inherit"`).
 
+### 4.5 Gate Anti-Falsos Positivos (Adversarial Skeptic)
+Antes de consolidar qualquer achado como `P0`/`Crítico`, execute o **Modo B** da skill `verify-pr-review` (`skills/verify-pr-review/references/fp-gates.md`) sobre todos os apontamentos candidatos:
+- Leia o **arquivo completo** em torno do símbolo citado (proibido concluir apenas por hunk de diff).
+- Rastreie chamadores reais (`rg`) e validações upstream para provar alcançabilidade.
+- Descarte `FALSE_POSITIVE`s, rebaixe achados de hardening/estilo/escala pequena (`NON_BLOCKING_HARDENING`) para melhorias não-bloqueantes e marque caminhos não reproduzidos em runtime como `[UNVERIFIED-STATIC]`.
+
 ### 5. Consolidação e Emissão do Relatório
-O `@qa` consolida todos os apontamentos, desduplica itens já comentados no PR e gera o relatório final com `QA_SCORE` (0-100), salvando em:
+O `@qa` consolida apenas os achados que passaram no Gate 4.5, desduplica itens já comentados no PR e gera o relatório final com `QA_SCORE` (0-100), salvando em:
 `docs/code-reviews/<projeto>/<branch-ou-pr>.md`.
 
 ### 6. Anti-Death-Loop Gate (Convergence Rule)

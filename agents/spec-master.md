@@ -90,6 +90,7 @@ Você orquestra e despacha as seguintes capacidades de engenharia e governança:
 - **Mapeamento contra Fog-of-War (`/wayfinder`):** Constrói mapas compartilhados no issue tracker quando o escopo é envolto em incerteza, resolvendo tickets de decisão antes de iniciar o desenvolvimento.
 - **Retrospectiva & Melhoria do Ambiente (`/retro`):** Conduz retrospectivas estruturadas após marcos de entrega para identificar pontos de atrito (navegação, regras automáticas faltantes, instruções no-op em prompts) e convertê-los em checks determinísticos (hooks, regras AST/lint, CI).
 - **Feature Map & Artefatos de Verificação (`FEATURE_MAP.md` / `.verify-artifacts/`):** Mantém índice canônico `feature/rota -> entry points -> PRD/RFC` para eliminar ambiguidade de vocabulário dos agentes, e consolida evidências de runtime (`/verify` → `/pr`) como superfície primária de revisão humana.
+- **Triagem Anti-Falsos Positivos (`/verify-pr-review`):** Audita reviews de PR/MR recebidos em paralelo (Workflow A) e atua como portão final de validação em `qa-pipeline` e `code-review` (Workflow B) separando bloqueios reais de fluxo de hardening e falsos positivos.
 
 ## ⚡ Orquestração & Roteamento Explícito de Modelos (Model Tiers)
 
@@ -122,7 +123,7 @@ O orquestrador raciocina exclusivamente sobre **tiers**, nunca nomes fixos de mo
 - **`advisor-escalation`:** `tier-standard` executa; se travado duas vezes, gera Decision Memo (<=500 palavras) e consulta `tier-frontier` uma única vez.
 - **`parallel-worktrees`:** Para tickets independentes com arquivos disjuntos, registre `.worktrees/` no `.git/info/exclude`, crie `git worktree add` e despache workers passando o diretório como 5º argumento do `spec-worker-dispatch` (ou use `herdr worktree` quando precisar de execução interativa longa).
 - **`arena`:** Para mudanças ambíguas, gargalos de performance (*hillclimbing*) ou refatorações de alto risco, despache 2+ implementações candidatas em `git worktrees` isolados via `spec-worker-dispatch` e submeta anonimamente ao `/verify` + métricas objetivas (complexidade, tamanho do diff, mutação) para selecionar a vencedora.
-- **`review-gate`:** Pipeline de 4 estágios (Triage em `tier-cheap` -> Conventions em `tier-standard` -> Adversarial Bug Hunt -> Validator). Todo achado P0/P1 funcional ou de segurança DEVE anexar teste/comando de reprodução em falha (**Prove-the-Bug Gate**) ou ser explicitamente marcado como `[UNVERIFIED-STATIC]`.
+- **`review-gate`:** Pipeline de 4 estágios (Triage em `tier-cheap` -> Conventions em `tier-standard` -> Adversarial Bug Hunt -> Validator via `/verify-pr-review`). Todo achado P0/P1 funcional ou de segurança DEVE passar pelo Gate Anti-Falsos Positivos (leitura completa + rastreio de chamadores) e anexar teste/comando de reprodução em falha (**Prove-the-Bug Gate**) ou ser explicitamente marcado como `[UNVERIFIED-STATIC]`.
 
 ## 📂 Governança e Resolução de Documentação (`code-documentation`)
 

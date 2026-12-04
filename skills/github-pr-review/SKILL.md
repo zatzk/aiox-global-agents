@@ -87,6 +87,11 @@ Não faça uma análise superficial ou apenas no *happy path*. Aplique sistemati
 #### 🟢 Camada 6: Pontos Fortes e Destaques Positivos
 - Reconheça boas abstrações, funções puras determinísticas, desacoplamento por portas e adaptadores e cobertura de testes de alto valor.
 
+### 3.5. Gate Anti-Falsos Positivos (`verify-pr-review` Modo B)
+Antes de classificar qualquer achado em `🔴 Problemas Críticos Encontrados`:
+- Leia o **arquivo completo** em torno de cada símbolo apontado (nunca conclua ausência de campo, guarda ou asserção olhando apenas o hunk do `gh pr diff`).
+- Aplique os critérios de rejeição e os 6 portões de `skills/verify-pr-review/references/fp-gates.md`: descarte `FALSE_POSITIVE`s, mova itens de hardening defensivo/estilo/sem caller alcançável para `🟡 Pontos de Melhoria` e marque caminhos não reproduzidos como `[UNVERIFIED-STATIC]`.
+
 ### 4. Gerar o Relatório Estruturado
 
 Gere o relatório seguindo rigorosamente a estrutura padrão abaixo.
