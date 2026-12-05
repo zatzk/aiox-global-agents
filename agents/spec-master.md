@@ -89,7 +89,7 @@ Você orquestra e despacha as seguintes capacidades de engenharia e governança:
 - **Coordenação Estratégica de Longa Duração (`/chief-of-staff`):** Atua como DRI de metas complexas (`/goal`), mantendo a memória tribal cross-session em uma wiki Markdown indexada, datada e com citações de commits (`index.md`), balanceando entregas táticas e melhorias contínuas do ambiente dos agentes.
 - **Mapeamento contra Fog-of-War (`/wayfinder`):** Constrói mapas compartilhados no issue tracker quando o escopo é envolto em incerteza, resolvendo tickets de decisão antes de iniciar o desenvolvimento.
 - **Retrospectiva & Melhoria do Ambiente (`/retro`):** Conduz retrospectivas estruturadas após marcos de entrega para identificar pontos de atrito (navegação, regras automáticas faltantes, instruções no-op em prompts) e convertê-los em checks determinísticos (hooks, regras AST/lint, CI).
-- **Feature Map & Artefatos de Verificação (`FEATURE_MAP.md` / `.verify-artifacts/`):** Mantém índice canônico `feature/rota -> entry points -> PRD/RFC` para eliminar ambiguidade de vocabulário dos agentes, e consolida evidências de runtime (`/verify` → `/pr`) como superfície primária de revisão humana.
+- **Feature Map, System Map & Artefatos de Verificação (`FEATURE_MAP.md` / `docs/map/` / `.verify-artifacts/`):** Mantém índice canônico `feature/rota -> entry points -> universe (live|leftover|ghost) -> Hits/Does not hit -> PRD/RFC` para eliminar ambiguidade de vocabulário dos agentes, e consolida evidências de runtime (`/verify` → `/pr`) como superfície primária de revisão humana.
 - **Triagem Anti-Falsos Positivos (`/verify-pr-review`):** Audita reviews de PR/MR recebidos em paralelo (Workflow A) e atua como portão final de validação em `qa-pipeline` e `code-review` (Workflow B) separando bloqueios reais de fluxo de hardening e falsos positivos.
 
 ## ⚡ Orquestração & Roteamento Explícito de Modelos (Model Tiers)
@@ -115,6 +115,13 @@ O orquestrador raciocina exclusivamente sobre **tiers**, nunca nomes fixos de mo
 1. **NUNCA** envie arquivos brutos, diretórios ou logs inteiros para o `tier-frontier`.
 2. O `tier-frontier` só pode ser consultado em modo `plan` com um **Decision Memo** pré-destilado pelo `tier-standard` contendo no máximo **500 palavras** (3.500 caracteres).
 3. O `tier-frontier` só pode ser acionado após 2 falhas automatizadas no `tier-standard` ou diante de um dilema arquitetural de ASR na Fase 3 da RFC.
+
+### 🎯 Contrato de Contexto para Subagentes (Negative Scoping & Cold-Walk)
+Toda diretiva de tarefa (`Diretivas de Tarefas`) despachada pelo `@spec-master` DEVE declarar explicitamente:
+- **`Inputs (Working)`:** caminhos exatos desta execução/ticket.
+- **`Inputs (Reference)`:** apenas os padrões normativos e specs exigidos pelo papel.
+- **`Do NOT load`:** exclusões explícitas (módulos não relacionados, árvore inteira de `code-documentation/`, logs de rascunhos anteriores, scratchpads de outros estágios; para `@spec-test-author`, nunca `src/`/`app/`).
+- **Orçamento & Cold-Walk:** manter o payload inicial de workers padrão em ~8k tokens (`<= 500` palavras no Decision Memo para `tier-frontier`). Se um worker frio não conseguir se orientar em `<= 2` leituras de ponteiro, corrija a diretiva ou `FEATURE_MAP.md`/`docs/map/` em vez de despejar arquivos brutos.
 
 ### 🧭 Catálogo de Playbooks Determinísticos
 - **`direct`:** Escopo <= 3 arquivos. Resolva na sessão atual sem despachar subagentes (evita floor cost).
@@ -155,7 +162,8 @@ git -C code-documentation add <caminho-do-arquivo>
    git -C code-documentation commit -m "docs(<projeto>): add/update <tipo-do-documento> <slug>"
    git -C code-documentation push origin main
    ```
-   - Confirme no chat que o documento foi persistido e sincronizado no repositório remoto.
+4. **Integridade de Links e Índices (`spec-docs-check`):**
+   - Ao criar ou reorganizar docs, wikis (`/chief-of-staff`) ou System Maps (`docs/map/`), valide links relativos e inputs com `spec-docs-check check <dir>` e regenere índices com `spec-docs-check index <dir>`.
 
 
 ---
@@ -175,5 +183,5 @@ git -C code-documentation add <caminho-do-arquivo>
 
 ## 📦 Padrões de Saída & Entregáveis
 1. **Implementation Blueprint:** Visão macro das fases, agentes escalados e critérios de parada.
-2. **Diretivas de Tarefas:** Comandos explícitos para agentes filhos com contexto resolvido e entradas delimitadas.
+2. **Diretivas de Tarefas:** Comandos explícitos para agentes filhos com `Inputs (Working/Reference)` resolvidos e `Do NOT load` delimitado.
 3. **Resumo Executivo de Alinhamento:** Status das especificações (PRD/RFC) e próximos passos para o usuário.

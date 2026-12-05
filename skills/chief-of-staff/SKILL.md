@@ -27,7 +27,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 Keep your memory in a **wiki**: a folder of interlinked markdown pages that outlives this session. Tribal knowledge that lives only in your context is lost at compaction; the wiki is how it reaches the next session. If the goal has no wiki yet, agree its location with the user before the first write.
 
-- `index.md` lists every page with a link and a one-line summary, grouped by category.
+- `index.md` lists every page with a link and a one-line summary, grouped by category. Directory indexes can be generated and drift-checked mechanically with `spec-docs-check index <wiki-dir>` (use `--check` in CI/schedules).
 - Each other page covers one thing: a decision, a recurring problem, a subsystem, a user preference. Link related pages to each other.
 - Sources (issues, PRs, transcripts, subagent reports) are never copied in or edited. Pages cite them.
 
@@ -35,7 +35,7 @@ Three operations keep it alive:
 
 - **Ingest.** When you learn something durable (a decision, a user correction, a subagent's finding), update every page it touches and the index, not only a new page.
 - **Query.** Before a decision, read `index.md` and the pages it points to. If the answer you build is worth keeping, file it as a page.
-- **Lint.** Periodically look for contradictions, orphan pages, missing links and claims newer sources have overtaken. Suggest this as a schedule.
+- **Lint.** Periodically look for contradictions, orphan pages, missing links and claims newer sources have overtaken. Run `spec-docs-check check <wiki-dir>` (and `spec-docs-check index <wiki-dir> --check` if indexed) to catch broken relative links mechanically. Suggest this as a schedule.
 
 ### Write history, not the present
 

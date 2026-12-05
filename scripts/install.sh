@@ -166,6 +166,8 @@ echo "--- Installing Global Worker Dispatcher (~/.local/bin/spec-worker-dispatch
 mkdir -p "$HOME/.local/bin"
 ln -sf "$REPO_ROOT/scripts/worker-dispatch.sh" "$HOME/.local/bin/spec-worker-dispatch"
 echo "  Linked: ~/.local/bin/spec-worker-dispatch -> $REPO_ROOT/scripts/worker-dispatch.sh"
+ln -sf "$REPO_ROOT/scripts/docs_integrity.py" "$HOME/.local/bin/spec-docs-check"
+echo "  Linked: ~/.local/bin/spec-docs-check -> $REPO_ROOT/scripts/docs_integrity.py"
 
 # Install deterministic harness hooks
 if [ -d "$REPO_ROOT/hooks" ]; then
