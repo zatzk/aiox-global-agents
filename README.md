@@ -209,3 +209,9 @@ The harness provides deterministic workflows and skills located in `skills/`:
   - `tests/unit/`: Fast, offline integrity and standards compliance tests (`unittest`).
   - `tests/eval/`: Behavioral evaluation and prompt regression tests (`promptfoo`).
 - `scripts/`: Automation scripts for global (`install.sh`) and project-local (`install-project.sh`) setups.
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.

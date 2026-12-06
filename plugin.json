@@ -3,6 +3,7 @@
   "version": "2.0.0",
   "description": "CLI-agnostic harness for specialized AI engineering agents, rules, and skills",
   "author": "SPEC-HARNESS-KIT",
+  "license": "MIT",
   "engines": {
     "supported_clis": ["antigravity", "claude", "codex", "opencode", "pi"]
   }
