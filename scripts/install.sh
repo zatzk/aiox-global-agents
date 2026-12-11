@@ -19,6 +19,16 @@ declare -A AGY_PATHS
 AGY_PATHS["antigravity_gemini"]="$HOME/.gemini/antigravity/agents"
 AGY_PATHS["antigravity_legacy"]="$HOME/.antigravity/agents"
 
+# Agents are authored with Antigravity tool names (view_file, run_command...).
+# Claude Code and OpenCode need their own tool names/shape, so convert per CLI.
+convert_agent() {
+    local cli_name=$1 src=$2 dst=$3
+    case "$cli_name" in
+        claude|opencode) python3 "$SCRIPT_DIR/convert-agent.py" "$cli_name" "$src" "$dst" ;;
+        *) cp "$src" "$dst" ;;
+    esac
+}
+
 # Function to copy assets
 copy_agents() {
     local cli_name=$1
@@ -41,7 +51,7 @@ copy_agents() {
         
         # IMPORTANT: Remove the target if it exists (especially if it is a symlink)
         rm -f "$target_path"
-        cp "$agent_file" "$target_path"
+        convert_agent "$cli_name" "$agent_file" "$target_path"
         echo "  Copied agent: $filename"
     done
 
@@ -55,7 +65,7 @@ copy_agents() {
             filename="${basename_no_ext}${suffix}"
             target_path="$target_dir/$filename"
             rm -f "$target_path"
-            cp "$agent_file" "$target_path"
+            convert_agent "$cli_name" "$agent_file" "$target_path"
             echo "  Copied plug agent: $filename"
         done
     fi
